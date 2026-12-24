@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1400" height="860" fill="#f6f4ee"/>
+  <rect width="1400" height="90" fill="#14213d"/>
+  <text x="40" y="45" fill="#ffffff" font-size="30" font-weight="700">Eleza: how a reasoning check works</text>
+  <text x="40" y="74" fill="#cfd6e6" font-size="17">Design diagram for the ConstructEd 2026 submission. Solid boxes = built in the prototype. Dashed boxes = planned.</text>
+
+  <!-- flow -->
+  <g font-size="16">
+    <rect x="40" y="130" width="200" height="110" rx="14" fill="#ffffff" stroke="#14213d" stroke-width="2"/>
+    <text x="140" y="170" text-anchor="middle" font-weight="700" fill="#14213d">1 · Answer</text>
+    <text x="140" y="196" text-anchor="middle" fill="#1d2433">Learner picks an</text>
+    <text x="140" y="216" text-anchor="middle" fill="#1d2433">answer (KCSE-style)</text>
+
+    <rect x="290" y="130" width="200" height="110" rx="14" fill="#ffffff" stroke="#14213d" stroke-width="2"/>
+    <text x="390" y="170" text-anchor="middle" font-weight="700" fill="#14213d">2 · Reason (why?)</text>
+    <text x="390" y="196" text-anchor="middle" fill="#1d2433">Picks the reason closest</text>
+    <text x="390" y="216" text-anchor="middle" fill="#1d2433">to their thinking (+ own words)</text>
+
+    <rect x="540" y="130" width="200" height="110" rx="14" fill="#ffffff" stroke="#14213d" stroke-width="2"/>
+    <text x="640" y="170" text-anchor="middle" font-weight="700" fill="#14213d">3 · Confidence</text>
+    <text x="640" y="196" text-anchor="middle" fill="#1d2433">Guessing → Certain</text>
+    <text x="640" y="216" text-anchor="middle" fill="#1d2433">(calibration signal)</text>
+
+    <rect x="790" y="130" width="220" height="110" rx="14" fill="#ffffff" stroke="#14213d" stroke-width="2"/>
+    <text x="900" y="170" text-anchor="middle" font-weight="700" fill="#14213d">4 · Classify</text>
+    <text x="900" y="196" text-anchor="middle" fill="#1d2433">Answer × reasoning</text>
+    <text x="900" y="216" text-anchor="middle" fill="#1d2433">→ one of four states</text>
+
+    <rect x="1060" y="130" width="300" height="110" rx="14" fill="#fff8e6" stroke="#d9a441" stroke-width="2"/>
+    <text x="1210" y="170" text-anchor="middle" font-weight="700" fill="#14213d">5 · Rethink prompt</text>
+    <text x="1210" y="196" text-anchor="middle" fill="#1d2433">If reasoning not sound: a hint</text>
+    <text x="1210" y="216" text-anchor="middle" fill="#1d2433">question, then choose again</text>
+  </g>
+  <g stroke="#14213d" stroke-width="2.5" fill="none">
+    <path d="M240 185 H285"/><path d="M490 185 H535"/><path d="M740 185 H785"/><path d="M1010 185 H1055"/>
+  </g>
+  <g fill="#14213d">
+    <path d="M285 185 l-10 -6 v12 z"/><path d="M535 185 l-10 -6 v12 z"/><path d="M785 185 l-10 -6 v12 z"/><path d="M1055 185 l-10 -6 v12 z"/>
+  </g>
+
+  <!-- matrix -->
+  <text x="40" y="300" font-size="22" font-weight="700" fill="#14213d">The four states</text>
+  <text x="330" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="#5b6475">Sound reasoning</text>
+  <text x="590" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="#5b6475">Shaky reasoning / misconception</text>
+  <text x="190" y="400" text-anchor="end" font-size="15" font-weight="700" fill="#5b6475">Right answer</text>
+  <text x="190" y="520" text-anchor="end" font-size="15" font-weight="700" fill="#5b6475">Wrong answer</text>
+
+  <rect x="200" y="345" width="250" height="105" rx="12" fill="#e3f2ea"/>
+  <text x="218" y="378" font-size="19" font-weight="700" fill="#1f5a40">Understood</text>
+  <text x="218" y="406" font-size="15" fill="#1f5a40">Right answer, sound reason.</text>
+  <text x="218" y="428" font-size="15" fill="#1f5a40">Offer a transfer question.</text>
+
+  <rect x="465" y="345" width="250" height="105" rx="12" fill="#fbf0d6" stroke="#c98a12" stroke-width="3"/>
+  <text x="483" y="378" font-size="19" font-weight="700" fill="#7a5306">Fragile (hidden gap)</text>
+  <text x="483" y="406" font-size="15" fill="#7a5306">Right answer, shaky reason.</text>
+  <text x="483" y="428" font-size="15" fill="#7a5306">Invisible to a normal score.</text>
+
+  <rect x="200" y="465" width="250" height="105" rx="12" fill="#e2ecf8"/>
+  <text x="218" y="498" font-size="19" font-weight="700" fill="#1f4f86">Close</text>
+  <text x="218" y="526" font-size="15" fill="#1f4f86">Wrong answer, sound reason.</text>
+  <text x="218" y="548" font-size="15" fill="#1f4f86">Slip or misread.</text>
+
+  <rect x="465" y="465" width="250" height="105" rx="12" fill="#f8e3df"/>
+  <text x="483" y="498" font-size="19" font-weight="700" fill="#7e2c1f">Gap</text>
+  <text x="483" y="526" font-size="15" fill="#7e2c1f">Wrong answer,</text>
+  <text x="483" y="548" font-size="15" fill="#7e2c1f">named misconception.</text>
+
+  <!-- outputs -->
+  <text x="780" y="300" font-size="22" font-weight="700" fill="#14213d">Outputs</text>
+  <rect x="780" y="320" width="580" height="80" rx="12" fill="#ffffff" stroke="#14213d" stroke-width="2"/>
+  <text x="800" y="352" font-size="17" font-weight="700" fill="#14213d">Learner report</text>
+  <text x="800" y="378" font-size="15" fill="#1d2433">Score vs. "right and well reasoned", the matrix, calibration note, concept map</text>
+
+  <rect x="780" y="415" width="580" height="80" rx="12" fill="#ffffff" stroke="#14213d" stroke-width="2"/>
+  <text x="800" y="447" font-size="17" font-weight="700" fill="#14213d">Rebuild plan per concept</text>
+  <text x="800" y="473" font-size="15" fill="#1d2433">Targeted explanation for the specific misconception + a self-check prompt</text>
+
+  <rect x="780" y="510" width="580" height="80" rx="12" fill="#ffffff" stroke="#5b6475" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="800" y="542" font-size="17" font-weight="700" fill="#14213d">Teacher / study-group view (planned)</text>
+  <text x="800" y="568" font-size="15" fill="#1d2433">Class-level "Fragile" hotspots: topics where marks look fine but reasoning is weak</text>
+
+  <!-- roadmap -->
+  <text x="40" y="640" font-size="22" font-weight="700" fill="#14213d">Roadmap</text>
+  <g font-size="15">
+    <rect x="40" y="660" width="310" height="150" rx="12" fill="#ffffff" stroke="#14213d" stroke-width="2"/>
+    <text x="58" y="690" font-weight="700" fill="#14213d">Now: prototype</text>
+    <text x="58" y="718" fill="#1d2433">• 5 original questions, 5 subjects</text>
+    <text x="58" y="742" fill="#1d2433">• Reason options + confidence</text>
+    <text x="58" y="766" fill="#1d2433">• Hint / rethink step</text>
+    <text x="58" y="790" fill="#1d2433">• Report, matrix, concept map</text>
+
+    <rect x="370" y="660" width="310" height="150" rx="12" fill="#ffffff" stroke="#5b6475" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="388" y="690" font-weight="700" fill="#14213d">Next: content + analysis</text>
+    <text x="388" y="718" fill="#1d2433">• More items, reviewed by teachers</text>
+    <text x="388" y="742" fill="#1d2433">• Analyse free-text explanations</text>
+    <text x="388" y="766" fill="#1d2433">• Transfer questions per concept</text>
+    <text x="388" y="790" fill="#1d2433">• Works offline on low-end phones</text>
+
+    <rect x="700" y="660" width="310" height="150" rx="12" fill="#ffffff" stroke="#5b6475" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="718" y="690" font-weight="700" fill="#14213d">Then: small pilot</text>
+    <text x="718" y="718" fill="#1d2433">• Peer study group, with consent</text>
+    <text x="718" y="742" fill="#1d2433">• Compare reasons vs oral explain</text>
+    <text x="718" y="766" fill="#1d2433">• Measure hidden-gap rate</text>
+    <text x="718" y="790" fill="#1d2433">• Delayed transfer test</text>
+
+    <rect x="1030" y="660" width="330" height="150" rx="12" fill="#ffffff" stroke="#5b6475" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="1048" y="690" font-weight="700" fill="#14213d">Later: classroom use</text>
+    <text x="1048" y="718" fill="#1d2433">• Teacher dashboard</text>
+    <text x="1048" y="742" fill="#1d2433">• Kiswahili + English</text>
+    <text x="1048" y="766" fill="#1d2433">• Authoring tool for teachers</text>
+    <text x="1048" y="790" fill="#1d2433">• Open question bank</text>
+  </g>
+</svg>

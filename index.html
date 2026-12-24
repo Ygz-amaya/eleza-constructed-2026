@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eleza: beyond the right answer (ConstructEd 2026 prototype)</title>
+<style>
+  :root{
+    --navy:#14213d; --navy2:#1f2f52; --ink:#1d2433; --muted:#5b6475;
+    --bg:#f6f4ee; --card:#ffffff; --line:#e3dfd3;
+    --understood:#2e7d5b; --understood-bg:#e3f2ea;
+    --fragile:#c98a12; --fragile-bg:#fbf0d6;
+    --close:#2f6fb5; --close-bg:#e2ecf8;
+    --gap:#b3402f; --gap-bg:#f8e3df;
+    --gold:#d9a441;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:18px 20px}
+  header .wrap{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:10px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:20px}
+  .brand h1{font-size:22px;margin:0;letter-spacing:.3px}
+  .brand small{display:block;color:#cfd6e6;font-size:12.5px}
+  .badge{font-size:12px;border:1px solid #4a5a82;border-radius:999px;padding:4px 10px;color:#dfe5f2}
+  main{max-width:980px;margin:0 auto;padding:22px 20px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(20,33,61,.05)}
+  h2{margin-top:0;color:var(--navy)}
+  h3{color:var(--navy)}
+  p.lead{font-size:17px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;padding:10px 16px}
+  button.secondary{background:#fff;color:var(--navy)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:focus-visible, .opt:focus-visible, input:focus-visible, textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .tile{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+  .tile h3{margin:0 0 6px}
+  .progress{display:flex;gap:6px;margin:6px 0 16px}
+  .progress span{flex:1;height:8px;border-radius:6px;background:#e6e2d7}
+  .progress span.done{background:var(--navy)}
+  .progress span.now{background:var(--gold)}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{font-size:12px;border-radius:999px;padding:3px 10px;background:#eef0f5;color:var(--navy2)}
+  .qtext{font-size:18px;font-weight:600;margin:8px 0 14px;white-space:pre-line}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;width:100%}
+  .opt:hover{border-color:#aeb6c8}
+  .opt.sel{border-color:var(--navy);background:#f0f3fa;box-shadow:inset 0 0 0 1px var(--navy)}
+  .opt .k{font-weight:700;color:var(--navy);min-width:18px}
+  .conf{display:flex;gap:8px;flex-wrap:wrap}
+  .conf button{background:#fff;color:var(--navy)}
+  .conf button.sel{background:var(--navy);color:#fff}
+  textarea{width:100%;min-height:80px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .hint{background:#fff8e6;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;margin-top:12px}
+  .step-label{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-top:16px}
+  .matrix{display:grid;grid-template-columns:120px 1fr 1fr;gap:8px;margin-top:10px}
+  .matrix .h{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;align-self:end}
+  .matrix .rh{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;align-items:center}
+  .cell{border-radius:12px;padding:12px;min-height:86px}
+  .cell b{display:block;margin-bottom:4px}
+  .cell .n{font-size:26px;font-weight:800;float:right;line-height:1}
+  .u{background:var(--understood-bg);color:#1f5a40}
+  .f{background:var(--fragile-bg);color:#7a5306}
+  .c{background:var(--close-bg);color:#1f4f86}
+  .g{background:var(--gap-bg);color:#7e2c1f}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{color:var(--navy);font-size:13px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+  .ok{color:var(--understood)} .bad{color:var(--gap)}
+  .map{display:grid;gap:10px}
+  .concept{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  .concept .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bar{height:8px;background:#ece8dd;border-radius:6px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--navy);font-weight:600}
+  .plan li{margin-bottom:8px}
+  .notice{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);margin-top:22px;padding-top:12px}
+  .hidden{display:none!important}
+  @media (max-width:640px){ .matrix{grid-template-columns:80px 1fr 1fr} .card{padding:16px} }
+  @media print{ header{background:#fff;color:#000} button{display:none} body{background:#fff} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">E</div>
+      <div><h1>Eleza</h1><small>Beyond the right answer: reasoning checks for exam-trained learners</small></div>
+    </div>
+    <div class="badge">Working prototype · ConstructEd 2026 · runs fully in your browser</div>
+  </div>
+</header>
+<main>
+
+<!-- HOME -->
+<section id="home" class="card">
+  <h2>Getting it right is not the same as understanding it.</h2>
+  <p class="lead">In exam-driven systems, learners practise past papers until they can reproduce the expected answer. The mark goes up, but the reasoning underneath can stay shaky, and the gap often only shows when the same idea appears in a new form at university.</p>
+  <p><strong>Eleza</strong> (Swahili for <em>“explain”</em>) adds one step that ordinary quizzes skip: after every answer, the learner is asked <strong>why</strong>. Each response is then placed in one of four states:</p>
+  <div class="grid">
+    <div class="tile u"><b>Understood</b><br><span class="small">Right answer, sound reason.</span></div>
+    <div class="tile f"><b>Fragile: right answer, shaky reason</b><br><span class="small">The score looks fine, but the idea is not secure. This is the gap Eleza is built to find.</span></div>
+    <div class="tile c"><b>Close: wrong answer, sound reason</b><br><span class="small">A slip, misread or calculation error. The concept is there.</span></div>
+    <div class="tile g"><b>Gap: wrong answer, misconception</b><br><span class="small">A specific wrong model of the idea, named so it can be fixed.</span></div>
+  </div>
+  <p class="muted small" style="margin-top:14px">Prototype scope: five original KCSE-style questions (Physics, Chemistry, Mathematics, Biology, Computer Studies). Nothing is uploaded or stored on a server; results stay in this browser tab.</p>
+  <div class="row">
+    <button id="startBtn">Start the reasoning check</button>
+    <button id="demoBtn" class="secondary">View a labelled sample report</button>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="card hidden" aria-live="polite"></section>
+
+<!-- REPORT -->
+<section id="report" class="hidden"></section>
+
+</main>
+
+<script>
+/* ---------------- Question bank (original items) ----------------
+   Each answer option and reason option is tagged:
+   answer: correct true/false
+   reason: "sound" | "fragile" (right words, weak justification) | misconception id
+------------------------------------------------------------------- */
+const MISCONCEPTIONS = {
+  heavier_falls_faster: "Heavier objects fall faster",
+  gravity_needs_air: "Gravity needs air to act",
+  mass_lost_on_burning: "Burning makes mass disappear",
+  mass_gained_from_oxygen: "Oxygen adds mass to a sealed system",
+  average_of_speeds: "Average speed is the average of the two speeds",
+  plants_food_from_soil: "Plants get their food from the soil",
+  plants_absorb_food: "Plants absorb ready-made food",
+  loop_runs_forever_equal: "A loop keeps running while the counter equals the limit",
+  off_by_one: "Off-by-one counting of loop repetitions",
+  authority_or_memory: "Answer chosen from memory or authority, without a mechanism"
+};
+
+const QUESTIONS = [
+  {
+    id:"phy1", subject:"Physics", topic:"Forces and motion", concept:"Free fall and gravity",
+    text:"A stone and a small feather are dropped at the same moment from the same height inside a tall tube from which all the air has been removed. What happens?",
+    answers:[
+      {t:"The stone reaches the bottom first", ok:false},
+      {t:"The feather reaches the bottom first", ok:false},
+      {t:"They reach the bottom at the same time", ok:true},
+      {t:"The feather floats and never reaches the bottom", ok:false}
+    ],
+    reasons:[
+      {t:"The stone is heavier, so gravity pulls it down faster.", tag:"heavier_falls_faster"},
+      {t:"With no air resistance, both fall with the same acceleration due to gravity, whatever their mass.", tag:"sound"},
+      {t:"I remember from class that they land together, but I am not sure why.", tag:"fragile"},
+      {t:"Without air, there is nothing to pull objects down, so the feather floats.", tag:"gravity_needs_air"}
+    ],
+    probe:"Inside the tube there is no air at all. If you doubled the mass of the stone, would the pull of gravity on it change? Would its acceleration change? Explain.",
+    rebuild:"Separate the ideas of force and acceleration. The gravitational force on a heavier object is larger, but its inertia is larger in the same proportion, so a = F/m is the same for both. Sketch free-body diagrams for the stone and the feather in vacuum, then add air resistance back in to see why the feather falls slowly in air."
+  },
+  {
+    id:"chem1", subject:"Chemistry", topic:"Stoichiometry", concept:"Conservation of mass",
+    text:"A sealed glass flask containing steel wool and air is weighed. The flask is heated until the steel wool glows and reacts, then allowed to cool. It is weighed again without being opened. What happens to the mass?",
+    answers:[
+      {t:"The mass decreases", ok:false},
+      {t:"The mass stays the same", ok:true},
+      {t:"The mass increases", ok:false},
+      {t:"The mass first increases, then decreases", ok:false}
+    ],
+    reasons:[
+      {t:"Burning destroys some of the material, so the mass goes down.", tag:"mass_lost_on_burning"},
+      {t:"No matter can enter or leave the sealed flask, so the total mass cannot change, even though the steel wool turns into a new substance.", tag:"sound"},
+      {t:"The steel wool takes in oxygen, so the flask becomes heavier.", tag:"mass_gained_from_oxygen"},
+      {t:"The teacher said mass is conserved in a closed system.", tag:"authority_or_memory"}
+    ],
+    probe:"The steel wool does combine with oxygen. Where does that oxygen come from, and was it already being weighed at the start?",
+    rebuild:"Draw the sealed flask before and after as a box with a fixed number of atoms. Count that the oxygen atoms that join the iron were already inside the box (in the air), so the total mass is unchanged. Contrast with an open crucible, where mass can increase."
+  },
+  {
+    id:"math1", subject:"Mathematics", topic:"Rates", concept:"Averages and weighted means",
+    text:"A matatu drives from town A to town B at 60 km/h and returns along the same road at 40 km/h. What is its average speed for the whole trip?",
+    answers:[
+      {t:"50 km/h", ok:false},
+      {t:"48 km/h", ok:true},
+      {t:"52 km/h", ok:false},
+      {t:"100 km/h", ok:false}
+    ],
+    reasons:[
+      {t:"The average of 60 and 40 is (60 + 40) ÷ 2 = 50.", tag:"average_of_speeds"},
+      {t:"Average speed is total distance divided by total time, and more time is spent on the slower return leg, so the average is below 50.", tag:"sound"},
+      {t:"I used the formula for average speed.", tag:"fragile"},
+      {t:"Add the two speeds because the trip has two parts.", tag:"average_of_speeds"}
+    ],
+    probe:"Pick any distance for the road, for example 120 km. How long does each leg take? Now divide the total distance by the total time.",
+    rebuild:"Define average speed strictly as total distance ÷ total time. Work one example with a chosen distance, then generalise: for equal distances the result is the harmonic mean, 2ab/(a+b), which is always less than or equal to (a+b)/2."
+  },
+  {
+    id:"bio1", subject:"Biology", topic:"Plant nutrition", concept:"Photosynthesis",
+    text:"A small tree grows from a seedling into a tree weighing several hundred kilograms. Where does most of the new mass of the tree come from?",
+    answers:[
+      {t:"Minerals and nutrients absorbed from the soil", ok:false},
+      {t:"Water absorbed by the roots", ok:false},
+      {t:"Carbon dioxide from the air", ok:true},
+      {t:"Sunlight absorbed by the leaves", ok:false}
+    ],
+    reasons:[
+      {t:"Plants feed on nutrients in the soil, which they take up through their roots.", tag:"plants_food_from_soil"},
+      {t:"Most of the dry mass of a plant is carbon-based material built from carbon dioxide taken in through the leaves.", tag:"sound"},
+      {t:"Water is the main ingredient plants use to build their bodies.", tag:"plants_absorb_food"},
+      {t:"Sunlight is converted directly into the material of the tree.", tag:"plants_absorb_food"}
+    ],
+    probe:"Sunlight provides energy, but does energy have mass? If a plant is dried, what kind of molecules make up most of what is left?",
+    rebuild:"Distinguish energy sources from matter sources. Trace carbon atoms: CO₂ enters through stomata, photosynthesis fixes it into glucose, and glucose becomes cellulose and other structural material. Revisit van Helmont's willow experiment as historical evidence."
+  },
+  {
+    id:"cs1", subject:"Computer Studies", topic:"Programming", concept:"Loops and conditions",
+    text:"How many times is the word Hello printed?\n\nx = 0\nwhile x < 3:\n    print(\"Hello\")\n    x = x + 1",
+    answers:[
+      {t:"2 times", ok:false},
+      {t:"3 times", ok:true},
+      {t:"4 times", ok:false},
+      {t:"It never stops", ok:false}
+    ],
+    reasons:[
+      {t:"The loop runs for x = 0, 1 and 2, and stops when x becomes 3.", tag:"sound"},
+      {t:"The loop starts at 0 and ends at 3, so it runs 4 times.", tag:"off_by_one"},
+      {t:"x starts at 0, and 0 is less than 3, so it keeps going forever.", tag:"loop_runs_forever_equal"},
+      {t:"The condition says 3, so it prints 3 times.", tag:"fragile"}
+    ],
+    probe:"Make a trace table with columns for x, the test x < 3, and whether Hello is printed. Fill in one row per check.",
+    rebuild:"Practise tracing loops line by line with a trace table before predicting output. Then vary the condition (< vs <=) and the starting value to see how each changes the count."
+  }
+];
+
+/* ---------------- State ---------------- */
+const state = { i:0, responses:[], current:null, sample:false };
+const $ = id => document.getElementById(id);
+
+function shuffle(arr){ const a = arr.map((v,idx)=>({v,idx})); for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];} return a; }
+
+function classify(q, r){
+  const ansOK = q.answers[r.answer].ok;
+  const reason = q.reasons[r.reason];
+  const sound = reason.tag === "sound";
+  if (ansOK && sound) return "understood";
+  if (ansOK && !sound) return "fragile";
+  if (!ansOK && sound) return "close";
+  return "gap";
+}
+const LABEL = { understood:"Understood", fragile:"Fragile", close:"Close", gap:"Gap" };
+const LETTERS = "ABCD";
+
+/* ---------------- Quiz rendering ---------------- */
+function startQuiz(){
+  state.i = 0; state.responses = []; state.sample = false;
+  $("home").classList.add("hidden"); $("report").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function progressBar(){
+  return '<div class="progress" aria-hidden="true">' + QUESTIONS.map((_,k)=>'<span class="'+(k<state.i?'done':k===state.i?'now':'')+'"></span>').join('') + '</div>';
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[state.i];
+  state.current = { answer:null, reason:null, confidence:null, text:"", hintUsed:false, retryReason:null, aOrder:shuffle(q.answers), rOrder:shuffle(q.reasons) };
+  const c = state.current;
+  $("quiz").innerHTML = progressBar() +
+    '<div class="meta"><span class="chip">Question ' + (state.i+1) + ' of ' + QUESTIONS.length + '</span><span class="chip">' + q.subject + '</span><span class="chip">' + q.topic + '</span></div>' +
+    '<div class="qtext">' + escapeHtml(q.text) + '</div>' +
+    '<div class="step-label">Step 1 · Your answer</div>' +
+    '<div class="opts" id="aOpts">' + c.aOrder.map((o,k)=>'<button class="opt" data-a="'+o.idx+'"><span class="k">'+LETTERS[k]+'</span><span>'+escapeHtml(o.v.t)+'</span></button>').join('') + '</div>' +
+    '<div id="reasonBlock" class="hidden">' +
+      '<div class="step-label">Step 2 · Why? Choose the reason closest to your thinking</div>' +
+      '<div class="opts" id="rOpts">' + c.rOrder.map((o,k)=>'<button class="opt" data-r="'+o.idx+'"><span class="k">'+LETTERS[k]+'</span><span>'+escapeHtml(o.v.t)+'</span></button>').join('') + '</div>' +
+      '<div class="step-label">Optional · Explain in your own words (Eleza)</div>' +
+      '<textarea id="ownWords" placeholder="Write your reasoning in your own words. In a full version this text would be analysed for reasoning; in this prototype it is only shown back to you in the report."></textarea>' +
+      '<div class="step-label">Step 3 · How confident are you?</div>' +
+      '<div class="conf" id="conf">' + ["Guessing","Not sure","Fairly sure","Certain"].map((t,k)=>'<button data-c="'+k+'">'+t+'</button>').join('') + '</div>' +
+    '</div>' +
+    '<div class="row"><button id="nextBtn" disabled>Check my reasoning</button><button id="quitBtn" class="secondary">Back to start</button></div>';
+
+  document.querySelectorAll('#aOpts .opt').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#aOpts .opt').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); c.answer = +b.dataset.a;
+    $("reasonBlock").classList.remove("hidden");
+  });
+  $("quiz").addEventListener("click", reasonHandler);
+  $("nextBtn").onclick = afterCheck;
+  $("quitBtn").onclick = goHome;
+}
+
+function reasonHandler(e){
+  const b = e.target.closest('#rOpts .opt'); const c = state.current;
+  if (b){ document.querySelectorAll('#rOpts .opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); c.reason = +b.dataset.r; }
+  const cb = e.target.closest('#conf button');
+  if (cb){ document.querySelectorAll('#conf button').forEach(x=>x.classList.remove('sel')); cb.classList.add('sel'); c.confidence = +cb.dataset.c; }
+  if (c.answer!==null && c.reason!==null && c.confidence!==null) $("nextBtn").disabled = false;
+}
+
+/* After the learner commits an answer + reason, Eleza gives feedback on reasoning.
+   If the reasoning is not sound, a hint prompt gives one chance to rethink (learning, not just testing). */
+function afterCheck(){
+  const q = QUESTIONS[state.i]; const c = state.current;
+  c.text = $("ownWords") ? $("ownWords").value.trim() : "";
+  const sound = q.reasons[c.reason].tag === "sound";
+  $("quiz").removeEventListener("click", reasonHandler);
+  if (sound){ return finishQuestion(); }
+  const ansOK = q.answers[c.answer].ok;
+  $("quiz").innerHTML = progressBar() +
+    '<div class="meta"><span class="chip">Question ' + (state.i+1) + ' of ' + QUESTIONS.length + '</span><span class="chip">' + q.subject + '</span></div>' +
+    '<h2>' + (ansOK ? "Your answer is right. Let's look at the reason." : "Let's look at the reasoning.") + '</h2>' +
+    '<p>' + (ansOK ? "A correct answer can still rest on a shaky reason. Before we move on, here is a prompt to test your thinking." : "A wrong answer is useful information. Here is a prompt to help you rethink it.") + '</p>' +
+    '<div class="hint"><b>Think again:</b> ' + escapeHtml(q.probe) + '</div>' +
+    '<div class="step-label">Choose the reason closest to your thinking now</div>' +
+    '<div class="opts" id="rOpts2">' + c.rOrder.map((o,k)=>'<button class="opt" data-r2="'+o.idx+'"><span class="k">'+LETTERS[k]+'</span><span>'+escapeHtml(o.v.t)+'</span></button>').join('') + '</div>' +
+    '<div class="row"><button id="retryBtn" disabled>Continue</button></div>';
+  $("quiz").onclick = e=>{
+    const b = e.target.closest('#rOpts2 .opt');
+    if (b){ document.querySelectorAll('#rOpts2 .opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); c.retryReason = +b.dataset.r2; $("retryBtn").disabled = false; }
+  };
+  $("retryBtn").onclick = ()=>{ c.hintUsed = true; $("quiz").onclick = null; finishQuestion(); };
+}
+
+function finishQuestion(){
+  state.responses.push(state.current);
+  state.i++;
+  if (state.i < QUESTIONS.length) renderQuestion(); else renderReport();
+}
+
+/* ---------------- Report ---------------- */
+const SAMPLE = [
+  {answer:2, reason:2, confidence:3, text:"", hintUsed:true, retryReason:1},   // physics: right answer, "remembered", certain -> fragile
+  {answer:1, reason:1, confidence:2, text:"Nothing enters or leaves, so mass is the same.", hintUsed:false, retryReason:null},
+  {answer:0, reason:0, confidence:2, text:"", hintUsed:true, retryReason:0},   // maths: 50 km/h -> gap
+  {answer:2, reason:1, confidence:2, text:"", hintUsed:false, retryReason:null},
+  {answer:0, reason:0, confidence:1, text:"", hintUsed:true, retryReason:0}    // cs: said 2 but sound-ish? set below
+];
+
+function showSample(){
+  // Build a clearly labelled illustrative sample (not real learner data).
+  const s = JSON.parse(JSON.stringify(SAMPLE));
+  // cs sample: wrong answer (2 times) but then rethinks? Keep as close: wrong answer, sound reason
+  s[4] = {answer:0, reason:0, confidence:1, text:"I counted x = 1, 2, 3 and forgot x = 0.", hintUsed:true, retryReason:0};
+  state.responses = s; state.sample = true;
+  $("home").classList.add("hidden"); $("quiz").classList.add("hidden");
+  renderReport();
+}
+
+function renderReport(){
+  $("quiz").classList.add("hidden");
+  const rep = $("report"); rep.classList.remove("hidden");
+  const rows = state.responses.map((r,k)=>{
+    const q = QUESTIONS[k];
+    return { q, r, cls: classify(q, r), ansOK: q.answers[r.answer].ok, reason: q.reasons[r.reason],
+             revised: r.hintUsed && r.retryReason!==null ? q.reasons[r.retryReason] : null };
+  });
+  const count = c => rows.filter(x=>x.cls===c).length;
+  const score = rows.filter(x=>x.ansOK).length;
+  const understood = count("understood");
+  const overconf = rows.filter(x=>x.cls!=="understood" && x.r.confidence===3);
+
+  let html = '';
+  if (state.sample) html += '<div class="card" style="border-color:var(--gold);background:#fffaf0"><b>Sample report.</b> This uses illustrative, made-up responses to show what a report looks like. It is not data from a real learner.</div>';
+
+  html += '<div class="card"><h2>Your reasoning report</h2>' +
+    '<div class="grid">' +
+      '<div class="tile"><div class="muted small">Traditional score (answers correct)</div><div style="font-size:34px;font-weight:800;color:var(--navy)">' + score + ' / ' + rows.length + '</div></div>' +
+      '<div class="tile"><div class="muted small">Answers that were right <u>and</u> well reasoned</div><div style="font-size:34px;font-weight:800;color:var(--understood)">' + understood + ' / ' + rows.length + '</div></div>' +
+      '<div class="tile"><div class="muted small">Hidden gap: right answers with shaky reasons</div><div style="font-size:34px;font-weight:800;color:var(--fragile)">' + count("fragile") + '</div></div>' +
+    '</div>' +
+    (score > understood ? '<p style="margin-top:14px">Your score says <b>' + score + '</b>, but only <b>' + understood + '</b> of those answers were backed by sound reasoning. The difference is what a normal quiz would not show you.</p>' : '<p style="margin-top:14px">Every correct answer here was backed by sound reasoning.</p>') +
+    '<div class="matrix" role="table" aria-label="Answer versus reasoning matrix">' +
+      '<div></div><div class="h">Sound reasoning</div><div class="h">Shaky reasoning or misconception</div>' +
+      '<div class="rh">Right answer</div><div class="cell u"><span class="n">' + understood + '</span><b>Understood</b><span class="small">Ready to move on.</span></div><div class="cell f"><span class="n">' + count("fragile") + '</span><b>Fragile</b><span class="small">Right answer, shaky reason. Hidden gap.</span></div>' +
+      '<div class="rh">Wrong answer</div><div class="cell c"><span class="n">' + count("close") + '</span><b>Close</b><span class="small">Slip or misread; concept is there.</span></div><div class="cell g"><span class="n">' + count("gap") + '</span><b>Gap</b><span class="small">Specific misconception to rebuild.</span></div>' +
+    '</div>' +
+    (overconf.length ? '<p class="small" style="margin-top:12px"><b>Calibration:</b> you were <i>certain</i> on ' + overconf.length + ' question(s) where the reasoning was not sound (' + overconf.map(x=>x.q.subject).join(', ') + '). High confidence plus shaky reasoning is where misconceptions hide best.</p>' : '') +
+  '</div>';
+
+  // Question by question
+  html += '<div class="card"><h3>Question by question</h3><div style="overflow-x:auto"><table><thead><tr><th>Subject · concept</th><th>Answer</th><th>Reason chosen</th><th>Confidence</th><th>State</th><th>After hint</th></tr></thead><tbody>' +
+    rows.map(x=>'<tr><td>' + x.q.subject + '<br><span class="muted small">' + x.q.concept + '</span></td>' +
+      '<td class="' + (x.ansOK?'ok':'bad') + '">' + (x.ansOK?'Correct':'Wrong') + '</td>' +
+      '<td>' + escapeHtml(x.reason.t) + (x.reason.tag!=="sound" && x.reason.tag!=="fragile" ? '<br><span class="small muted">Misconception: ' + MISCONCEPTIONS[x.reason.tag] + '</span>' : (x.reason.tag==="fragile" ? '<br><span class="small muted">Right conclusion, no mechanism given</span>' : '')) + '</td>' +
+      '<td>' + ["Guessing","Not sure","Fairly sure","Certain"][x.r.confidence] + '</td>' +
+      '<td><span class="pill ' + ({understood:'u',fragile:'f',close:'c',gap:'g'}[x.cls]) + '">' + LABEL[x.cls] + '</span></td>' +
+      '<td>' + (x.revised ? (x.revised.tag==="sound" ? '<span class="ok">Moved to a sound reason</span>' : 'Still not sound') : '<span class="muted">No hint needed</span>') + '</td></tr>').join('') +
+    '</tbody></table></div>' +
+    rows.filter(x=>x.r.text && x.r.text.trim()).map(x=>'<details><summary>Your own words · ' + x.q.subject + '</summary><p class="small">' + escapeHtml(x.r.text) + '</p></details>').join('') +
+  '</div>';
+
+  // Concept map + plan
+  html += '<div class="card"><h3>Concept map and what to do next</h3><div class="map">' +
+    rows.map(x=>{
+      const col = {understood:'var(--understood)',fragile:'var(--fragile)',close:'var(--close)',gap:'var(--gap)'}[x.cls];
+      const w = {understood:100,fragile:55,close:70,gap:30}[x.cls];
+      return '<div class="concept"><div class="top"><div><b>' + x.q.concept + '</b> <span class="muted small">· ' + x.q.subject + ' · ' + x.q.topic + '</span></div><span class="pill ' + ({understood:'u',fragile:'f',close:'c',gap:'g'}[x.cls]) + '">' + LABEL[x.cls] + '</span></div>' +
+      '<div class="bar"><i style="width:' + w + '%;background:' + col + '"></i></div>' +
+      (x.cls==="understood" ? '<p class="small muted" style="margin:8px 0 0">Sound. Try a transfer question that uses this idea in a new setting.</p>' :
+        '<details' + (x.cls==="fragile"?' open':'') + '><summary>Rebuild this idea</summary><p class="small">' + escapeHtml(x.q.rebuild) + '</p><p class="small"><b>Check yourself:</b> ' + escapeHtml(x.q.probe) + '</p></details>') +
+      '</div>';
+    }).join('') + '</div></div>';
+
+  html += '<div class="card"><h3>For teachers and study groups</h3><p>Aggregated across a class, the <i>Fragile</i> column shows topics where marks look healthy but reasoning is weak, which helps a teacher decide what to reteach before the exam rather than after results come out. <span class="muted small">(Class dashboards are part of the plan, not built in this prototype.)</span></p>' +
+    '<div class="row"><button id="againBtn">Try the check again</button><button id="homeBtn" class="secondary">Back to start</button><button id="printBtn" class="secondary">Print / save report</button></div>' +
+    '<div class="notice">Prototype notes: reasons are classified from the option the learner selects; free-text explanations are stored only in this page and are not automatically analysed yet. Question content is original and written for this prototype. No learner data has been collected.</div></div>';
+
+  rep.innerHTML = html;
+  $("againBtn").onclick = startQuiz;
+  $("homeBtn").onclick = goHome;
+  $("printBtn").onclick = ()=>window.print();
+  window.scrollTo(0,0);
+}
+
+function goHome(){
+  $("quiz").classList.add("hidden"); $("report").classList.add("hidden"); $("home").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+$("startBtn").onclick = startQuiz;
+$("demoBtn").onclick = showSample;
+</script>
+</body>
+</html>
