@@ -1,0 +1,44 @@
+name: Prepare PNG and enable Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/prepare-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode design diagram PNG
+        run: |
+          if [ -f diagram/eleza-design.png.b64 ]; then
+            base64 -d diagram/eleza-design.png.b64 > diagram/eleza-design.png
+            rm diagram/eleza-design.png.b64
+          fi
+          file diagram/eleza-design.png
+          sha256sum diagram/eleza-design.png
+      - name: Commit decoded PNG and clean up
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git rm -q --cached .github/workflows/prepare-pages.yml || true
+          rm -f .github/workflows/prepare-pages.yml
+          git add -A
+          git status --short
+          git commit -m "Add design diagram PNG and remove temporary files" || echo "nothing to commit"
+          git push origin HEAD:main
+      - name: Enable GitHub Pages from main / root
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/pages" && echo "Pages already enabled" || \
+          gh api -X POST "repos/${{ github.repository }}/pages" -f "source[branch]=main" -f "source[path]=/" -f build_type=legacy || echo "ENABLE_FAILED"
+          gh api "repos/${{ github.repository }}/pages" || true
